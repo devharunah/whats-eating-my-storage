@@ -1,0 +1,38 @@
+# Pushing a tag such as v0.1.0 builds the app on a clean GitHub machine and
+# leaves a draft release. Test the draft's download, then publish it by hand.
+name: Release
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # create the draft release
+      id-token: write # sign the proof of where it was built
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # No caches here, so nothing left by another run can reach a release.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: stable, cache: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, package-manager-cache: false }
+      - name: Build
+        run: ./build.ps1 -Version $env:GITHUB_REF_NAME
+      - run: go test ./...
+      - name: Checksum
+        run: |
+          $hash = (Get-FileHash storage-viewer.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  storage-viewer.exe" | Set-Content storage-viewer.exe.sha256 -Encoding ascii
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: storage-viewer.exe }
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME storage-viewer.exe storage-viewer.exe.sha256 --draft --verify-tag --generate-notes --title "Storage viewer $env:GITHUB_REF_NAME"

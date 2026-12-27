@@ -96,9 +96,8 @@ export default async function Page() {
           </div>
           <div>
             <h3>Check it before you open it</h3>
-            <p>GitHub builds every release from the public code. To confirm that your copy is the same file, run this in PowerShell in your Downloads folder and compare the result:</p>
+            <p>GitHub builds every release from the public code. To confirm that your copy is the same file, run this in PowerShell in your Downloads folder and compare the result with the checksum on the <a href={release?.notes ?? RELEASES}>release page</a>:</p>
             <pre><code>Get-FileHash .\storage-viewer.exe</code></pre>
-            {release?.sha256 && <p>SHA-256 for {release.version}: <code className="hash">{release.sha256}</code></p>}
             {release && <p>Released {new Date(release.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. <a href={release.notes}>What’s new in {release.version}</a></p>}
           </div>
         </section>

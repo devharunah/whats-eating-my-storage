@@ -6,7 +6,7 @@ const good = {
   tag_name: "v0.1.0", published_at: "2026-12-24T10:00:00Z",
   assets: [
     { name: "storage-viewer.exe.sha256", size: 80, browser_download_url: RELEASES + "/download/v0.1.0/storage-viewer.exe.sha256" },
-    { name: "storage-viewer.exe", size: 7575552, digest: "sha256:" + "a".repeat(64), browser_download_url: RELEASES + "/download/v0.1.0/storage-viewer.exe" },
+    { name: "storage-viewer.exe", size: 7575552, browser_download_url: RELEASES + "/download/v0.1.0/storage-viewer.exe" },
   ],
 };
 const realFetch = globalThis.fetch;
@@ -17,7 +17,6 @@ test("reads a release", () => {
   const r = parseRelease(good);
   assert.ok(r.state === "ok");
   assert.equal(r.release.version, "v0.1.0");
-  assert.equal(r.release.sha256, "a".repeat(64));
 });
 test("never points at another site or repository", () => {
   for (const url of ["https://evil.example/storage-viewer.exe", "https://github.com/other/repo/releases/download/v1/storage-viewer.exe", RELEASES + ".evil.example/download/storage-viewer.exe"]) {
